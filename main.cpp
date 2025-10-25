@@ -38,7 +38,7 @@ public:
             // cuvantNecunoscut.
             // ar trebui să apară o fereastră ce listează toate metodele disponibile
             // evident, doar din experiență putem să cunoaștem clasele de care am avea nevoie sau metodele importante
-            // putem consula și https://en.cppreference.com/w/, dar nu e nevoie, doar un search pe Google e suficient
+            // putem consulta și https://en.cppreference.com/w/, dar nu e nevoie, doar un search pe Google e suficient
 
             // modificăm cuvântul în caractere necunoscute
             cuvantActual[i] = '*';
