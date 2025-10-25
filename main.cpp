@@ -11,7 +11,7 @@ public:
     // Pentru a începe un joc, e necesar să știm cuvântu-l pe care vrem să-l ghicim
     // și numărul de vieți pe care îl avem la dispoziție
     // putem adăuga niște valori implicite
-    Spanzuratoarea(const std::string &cuvant_necunoscut, int nr_vieti)
+    Spanzuratoarea(const std::string &cuvant_necunoscut, int nr_vieti, int nr_caractere_cunoscute = 0)
         : cuvantNecunoscut(cuvant_necunoscut),
           nrVieti(nr_vieti) {
 
@@ -30,6 +30,19 @@ public:
             // modificăm cuvântul în caractere necunoscute
             cuvantActual[i] = '*';
         }
+
+        std::set<char> setOfCharacters(cuvantNecunoscut.cbegin(), cuvantNecunoscut.cend());
+        if (setOfCharacters.size() > nr_caractere_cunoscute) {
+            int i = 0;
+            // ar trebui sa fie randomized
+            for (auto character_: setOfCharacters) {
+                if (i >= nr_caractere_cunoscute) {
+                    break;
+                }
+                alegeLitera(character_);
+                i += 1;
+            }
+        }
     }
 
     int getNrVieti() const;
@@ -39,6 +52,11 @@ public:
     bool esteJocTerminat() const;
     bool esteJocCastigat() const;
 };
+
+int uniqueCharactersInString(const std::string& aux) {
+    std::set<char> checker(aux.cbegin(), aux.cend());
+    return checker.size();
+}
 
 bool Spanzuratoarea::esteJocTerminat() const {
     return (nrVieti <= 0) || esteJocCastigat();
@@ -105,6 +123,7 @@ public:
     }
 
     static const std::vector<std::string> cuvinte; // constantele statice mai merg lasate publice
+
     static std::vector<std::string> getCuvinteFiltrate(Dificultate d) {
         std::vector<std::string> cuvinteFiltrate;
         for (auto & cuvant_: cuvinte) {
@@ -114,7 +133,8 @@ public:
         }
         return cuvinteFiltrate;
     }
-    static std::string getCuvantDeDficiultate(Dificultate d) {
+
+    static std::string getCuvantDeDificiultate(Dificultate d) {
         auto cuvinte = getCuvinteFiltrate(d);
 
         if (cuvinte.empty()) {
@@ -127,8 +147,47 @@ public:
 
         return cuvinte[getNumarAleator(0, cuvinte.size() - 1)];
     }
+
+    static int numarVieti(Dificultate d) {
+        switch (d) {
+            case USOR:
+                return 10;
+            case MEDIU:
+                return 5;
+            case DIFICIL:
+                return 3;
+        }
+    }
+
+    static int litereCunoscuteDin(const std::string& cuvant, Dificultate d) {
+        return procentajLitereCunoscuteBazatPeDificultate(d) * float(uniqueCharactersInString(cuvant));
+    }
+
 private:
-    static int maxScoreOfDificulty(GameDificulty::Dificultate);
+    static int maxScoreOfDificulty(GameDificulty::Dificultate d) {
+        switch (d) {
+            case Dificultate::USOR: {
+                return 50;
+            }
+            case Dificultate::MEDIU: {
+                return 100;
+            }
+            case Dificultate::DIFICIL: {
+                return 200;
+            }
+        }
+    }
+
+    static float procentajLitereCunoscuteBazatPeDificultate(Dificultate d) {
+        switch (d) {
+            case USOR:
+                return 0.5f;
+            case MEDIU:
+                return 0.2f;
+            case DIFICIL:
+                return 0.1f;
+        }
+    }
 };
 
 const std::vector<std::string> GameDificulty::cuvinte = {
@@ -139,20 +198,6 @@ const std::vector<std::string> GameDificulty::cuvinte = {
     "wewe"
 };
 
-int GameDificulty::maxScoreOfDificulty(Dificultate d)  {
-    switch (d) {
-        case Dificultate::USOR: {
-            return 50;
-        }
-        case Dificultate::MEDIU: {
-            return 100;
-        }
-        case Dificultate::DIFICIL: {
-            return 200;
-        }
-    }
-}
-
 GameDificulty::Dificultate GameDificulty::of(const std::string &aux) {
     int score = 0;
 
@@ -160,8 +205,7 @@ GameDificulty::Dificultate GameDificulty::of(const std::string &aux) {
     score += aux.size() * 5;
 
     // adaugare scor in functie de numarul distinct de litere
-    std::set<char> checker(aux.cbegin(), aux.cend());
-    score += checker.size() * 10;
+    score += uniqueCharactersInString(aux) * 10;
 
     // sortez dificultatile ca sa fie cea mai grea prima, nu e un lucru bun ca e facut aici
     auto cases = allCases();
@@ -178,14 +222,26 @@ GameDificulty::Dificultate GameDificulty::of(const std::string &aux) {
     return Dificultate::USOR;
 }
 
-int main()
-{
-    auto cuvant = GameDificulty::getCuvantDeDficiultate(GameDificulty::DIFICIL);
+Spanzuratoarea getGameBasedOnDificulty(GameDificulty::Dificultate d) {
+    // Functia aceasta ar trebui sa fie statica in clasa Spanzuratoarea, insa datorita unor constrangeri
+    // (vreau sa fie doar un fisier + se vede dificil pe git daca mut cele doua clase)
+    // o las asa
+
+    auto cuvant = GameDificulty::getCuvantDeDificiultate(d);
+
     if (cuvant.empty()) {
         std::cout << "Nu s-a putut gasi cuvant de dificultatea potrivita";
-        return 0;
+        return {"eroare", 0};
     }
-    Spanzuratoarea s(cuvant, getNumarAleator(2, 5));
+
+    return {
+        cuvant, GameDificulty::numarVieti(d), GameDificulty::litereCunoscuteDin(cuvant, d)
+    };
+}
+
+int main()
+{
+    auto s = getGameBasedOnDificulty(GameDificulty::USOR);
     char literaGhicita;
     while (!s.esteJocTerminat()) {
         std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
