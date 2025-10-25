@@ -7,13 +7,26 @@ private:
     const std::string cuvantNecunoscut;
     std::string cuvantActual; // progresul utilizatorului in cautarea spre cuvantul necunoscut
     int nrVieti;
+    int scor;
+    int correctInARow;
+
+    void addToScore(bool correct) {
+        if (correct) {
+            scor += correctInARow * 10;
+            correctInARow += 1;
+        } else {
+            correctInARow = 1;
+        }
+    }
+
+    void alegeLitera(char c, bool addToScore);
 public:
     // Pentru a începe un joc, e necesar să știm cuvântu-l pe care vrem să-l ghicim
     // și numărul de vieți pe care îl avem la dispoziție
     // putem adăuga niște valori implicite
     Spanzuratoarea(const std::string &cuvant_necunoscut, int nr_vieti, int nr_caractere_cunoscute = 0)
         : cuvantNecunoscut(cuvant_necunoscut),
-          nrVieti(nr_vieti) {
+          nrVieti(nr_vieti), scor(0), correctInARow(1) {
 
         // cuvântul actual este mereu construit
         cuvantActual = cuvantNecunoscut; // se copiaza cuvantul necunoscut in cuvantul actual
@@ -39,19 +52,26 @@ public:
                 if (i >= nr_caractere_cunoscute) {
                     break;
                 }
-                alegeLitera(character_);
+                alegeLitera(character_, false);
                 i += 1;
             }
         }
     }
 
     int getNrVieti() const;
+    int getScor() const;
     const std::string& getCuvantActual() const;
-    void alegeLitera(char c);
+    void alegeLitera(char c) {
+        alegeLitera(c, true);
+    }
 
     bool esteJocTerminat() const;
     bool esteJocCastigat() const;
 };
+
+int Spanzuratoarea::getScor() const {
+    return scor;
+}
 
 int uniqueCharactersInString(const std::string& aux) {
     std::set<char> checker(aux.cbegin(), aux.cend());
@@ -74,7 +94,7 @@ const std::string & Spanzuratoarea::getCuvantActual() const {
     return cuvantActual;
 }
 
-void Spanzuratoarea::alegeLitera(char c) {
+void Spanzuratoarea::alegeLitera(char c, bool shouldAddToScore) {
     // pastram o variabila ce va contoriza dacă litera este corectă
     bool foundOnce = false;
 
@@ -93,6 +113,13 @@ void Spanzuratoarea::alegeLitera(char c) {
     if (foundOnce == false) {
         nrVieti -= 1;
     }
+
+    // momentan avem un bug in care nu luam in calcul atunci cand se introduce o litera care exista deja,
+    // dar ignoram
+    if (shouldAddToScore) {
+        addToScore(foundOnce);
+    }
+
 }
 
 int getNumarAleator(int min, int max) {
@@ -252,7 +279,7 @@ void playGame(Spanzuratoarea &s) {
     }
 
     if (s.esteJocCastigat()) {
-        std::cout << "Felicitari! Ai castigat!";
+        std::cout << "Felicitari! Ai castigat! Scor: " << s.getScor() ;
     } else {
         std::cout << "Ai pierdut...";
     }
@@ -267,7 +294,7 @@ int main()
         std::cout << "1. Start new game" << std::endl;
         for (int i = 0; i < games.size(); i++) {
             Spanzuratoarea& current = games[i];
-            std::cout << i + 2 << ". Resume: " << current.getCuvantActual() << " " << current.getNrVieti() << std::endl;
+            std::cout << i + 2 << ". Resume: " << current.getCuvantActual() << " " << current.getNrVieti() << " Scor: " << current.getScor() << std::endl;
         }
         std::cout << "Choice = ";
         std::cin >> choice;
