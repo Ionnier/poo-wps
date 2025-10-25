@@ -33,7 +33,18 @@ public:
     int getNrVieti() const;
     const std::string& getCuvantActual() const;
     void alegeLitera(char c);
+
+    bool esteJocTerminat() const;
+    bool esteJocCastigat() const;
 };
+
+bool Spanzuratoarea::esteJocTerminat() const {
+    return (nrVieti <= 0) || esteJocCastigat();
+}
+
+bool Spanzuratoarea::esteJocCastigat() const {
+    return cuvantActual == cuvantNecunoscut;
+}
 
 int Spanzuratoarea::getNrVieti() const {
     return nrVieti;
@@ -67,5 +78,18 @@ void Spanzuratoarea::alegeLitera(char c) {
 
 int main()
 {
+    Spanzuratoarea s("abecedar", 5);
+    char literaGhicita;
+    while (!s.esteJocTerminat()) {
+        std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
+        std::cout << "Introduceti litera = ";
+        std::cin >> literaGhicita;
+        s.alegeLitera(literaGhicita);
+    }
+    if (s.esteJocCastigat()) {
+        std::cout << "Felicitari! Ai castigat!";
+    } else {
+        std::cout << "Ai pierdut...";
+    }
     return 0;
 }
