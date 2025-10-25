@@ -279,35 +279,115 @@ void playGame(Spanzuratoarea &s) {
     }
 
     if (s.esteJocCastigat()) {
-        std::cout << "Felicitari! Ai castigat! Scor: " << s.getScor() ;
+        std::cout << "Felicitari! Ai castigat! Scor: " << s.getScor() << std::endl;
     } else {
-        std::cout << "Ai pierdut...";
+        std::cout << "Ai pierdut..." << std::endl;
     }
 }
 
+class User {
+private:
+    std::string name;
+    std::vector<Spanzuratoarea> games;
+public:
+    User(const std::string& name): name(name) {
+
+    }
+
+    std::string getName() const {
+        return name;
+    }
+
+    int getScor() const {
+        int sum_of_elems = 0;
+        for (const Spanzuratoarea &game: games) {
+            sum_of_elems += game.getScor();
+        }
+        return sum_of_elems;
+    }
+
+
+    void playerMenu() {
+        int choice;
+        const std::vector<std::string> options = {
+            "0. Iesire",
+            "1. Adauga un joc",
+        };
+        const int diff = options.size();
+        while (true) {
+            for (auto &option: options) {
+                std::cout << option << std::endl;
+            }
+            for (int i = 0; i < games.size(); i++) {
+                Spanzuratoarea& current = games[i];
+                std::cout << i + diff << ". Resume: " << current.getCuvantActual() << " " << current.getNrVieti() << " Scor: " << current.getScor() << std::endl;
+            }
+            std::cout << "Alegere = ";
+            std::cin >> choice;
+            if (choice == 0) {
+                return;
+            }
+            if (choice == 1) {
+                games.push_back(getGameBasedOnDificulty(GameDificulty::USOR));
+                playGame(games[games.size() - 1]);
+            }
+            if (choice - diff < games.size()) {
+                playGame(games[choice - diff]);
+            }
+        }
+
+    }
+};
+
 int main()
 {
-    std::vector<Spanzuratoarea> games;
+    std::vector<User> users;
     int choice;
+    const std::vector<std::string> options = {
+        "0. Iesire",
+        "1. Adauga utilizator",
+        "2. Leaderboard",
+    };
+    const int diff = options.size();
     while (true) {
-        std::cout << "0. Exit" << std::endl;
-        std::cout << "1. Start new game" << std::endl;
-        for (int i = 0; i < games.size(); i++) {
-            Spanzuratoarea& current = games[i];
-            std::cout << i + 2 << ". Resume: " << current.getCuvantActual() << " " << current.getNrVieti() << " Scor: " << current.getScor() << std::endl;
+        for (auto &option: options) {
+            std::cout << option << std::endl;
         }
-        std::cout << "Choice = ";
+        for (int i = 0; i < users.size(); i++) {
+            User& current = users[i];
+            std::cout << i + diff << ". Pick user: " << current.getName() <<  " Scor: " << current.getScor() << std::endl;
+        }
+        std::cout << "Alegere = ";
         std::cin >> choice;
         if (choice == 0) {
             return 0;
         }
         if (choice == 1) {
-            games.push_back(getGameBasedOnDificulty(GameDificulty::USOR));
-            playGame(games[games.size() - 1]);
+            std::string name;
+            std::cout << "Introduceti un nume = ";
+            std::cin >> name;
+            users.push_back({name});
+            users[users.size() - 1].playerMenu();
         }
-        if (choice - 2 <= games.size()) {
-            playGame(games[choice - 2]);
+        if (choice == 2) {
+            std::vector<const User *> auxUsers;
+            for (const User &user: users) {
+                auxUsers.push_back(&user);
+            }
+            std::sort(auxUsers.begin(), auxUsers.end(), [](const User *a, const User *b) {
+                return a->getScor() > b->getScor();
+            });
+
+            std::cout << "Leaderboard" << std::endl;
+
+            for (int i = 0; i < auxUsers.size(); i ++) {
+                std::cout << i + 1 << ". " << auxUsers[i]->getName() << " Scor: " << auxUsers[i]->getScor() << std::endl;
+            }
         }
+        if (choice - diff < users.size()) {
+            users[choice - diff].playerMenu();
+        }
+
     }
     return 0;
 }
