@@ -1,4 +1,5 @@
 #include <iostream>
+#include <random>
 
 class Spanzuratoarea {
 private:
@@ -75,10 +76,28 @@ void Spanzuratoarea::alegeLitera(char c) {
     }
 }
 
+int getNumarAleator(int min, int max) {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+
+    std::uniform_int_distribution<> dis(min, max);
+    return dis(gen);
+    return 0;
+}
+
+std::string getCuvantAleator() {
+    const std::vector<std::string> cuvinte = {
+        "hello",
+        "abecedar",
+        "wooooooow",
+        "aaaaaaaa"
+    };
+    return cuvinte[getNumarAleator(0, cuvinte.size() - 1)];
+}
 
 int main()
 {
-    Spanzuratoarea s("abecedar", 5);
+    Spanzuratoarea s(getCuvantAleator(), getNumarAleator(2, 5));
     char literaGhicita;
     while (!s.esteJocTerminat()) {
         std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
