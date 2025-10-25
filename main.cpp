@@ -67,12 +67,5 @@ void Spanzuratoarea::alegeLitera(char c) {
 
 int main()
 {
-    // mic test al clasei create
-    Spanzuratoarea s("10", 5);
-    std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
-    s.alegeLitera('a');
-    std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
-    s.alegeLitera('1');
-    std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
     return 0;
 }
