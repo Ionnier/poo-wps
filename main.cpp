@@ -239,20 +239,48 @@ Spanzuratoarea getGameBasedOnDificulty(GameDificulty::Dificultate d) {
     };
 }
 
-int main()
-{
-    auto s = getGameBasedOnDificulty(GameDificulty::USOR);
-    char literaGhicita;
+void playGame(Spanzuratoarea &s) {
+    char c;
     while (!s.esteJocTerminat()) {
         std::cout << s.getCuvantActual() << " " << s.getNrVieti() << std::endl;
-        std::cout << "Introduceti litera = ";
-        std::cin >> literaGhicita;
-        s.alegeLitera(literaGhicita);
+        std::cout << "Introduceti litera (! pentru anulare) = ";
+        std::cin >> c;
+        if (c == '!') {
+            return;
+        }
+        s.alegeLitera(c);
     }
+
     if (s.esteJocCastigat()) {
         std::cout << "Felicitari! Ai castigat!";
     } else {
         std::cout << "Ai pierdut...";
+    }
+}
+
+int main()
+{
+    std::vector<Spanzuratoarea> games;
+    int choice;
+    while (true) {
+        std::cout << "0. Exit" << std::endl;
+        std::cout << "1. Start new game" << std::endl;
+        for (int i = 0; i < games.size(); i++) {
+            Spanzuratoarea& current = games[i];
+            std::cout << i + 2 << ". Resume: " << current.getCuvantActual() << " " << current.getNrVieti() << std::endl;
+        }
+        std::cout << "Choice = ";
+        std::cin >> choice;
+        if (choice == 0) {
+            return 0;
+        }
+        if (choice == 1) {
+            games.push_back(getGameBasedOnDificulty(GameDificulty::USOR));
+            playGame(games[games.size() - 1]);
+        }
+        if (choice - 2 <= games.size()) {
+            playGame(games[choice - 2]);
+        }
     }
     return 0;
 }
