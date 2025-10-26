@@ -17,18 +17,19 @@ public:
 
     friend std::ostream& operator<<(std::ostream& out, const Obiect& c);
     static int getNrObiecte() { return Obiect::contor; }
-private:
-    void afisare(std::ostream& out) const;
+protected:
+    virtual void afisare(std::ostream& out) const;
 };
 
 class Carte: public Obiect {
 private:
     std::string titlu;
     std::string autor;
+
+    void afisare(std::ostream &out) const;
 public:
     Carte(const std::string & titlu,
         const std::string & autor): Obiect(), titlu(titlu), autor(autor) {
-
     }
 };
 
@@ -76,3 +77,9 @@ void Obiect::afisare(std::ostream &out) const {
 
 int Obiect::contor = 0;
 int Obiect::idGenerator = 0;
+
+void Carte::afisare(std::ostream &out) const {
+    out << "Carte(titlu = " << titlu << ", autor = " << autor << ", ";
+    Obiect::afisare(out);
+    out << ")";
+}
