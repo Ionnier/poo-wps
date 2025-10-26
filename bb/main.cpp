@@ -1,38 +1,46 @@
 #include <iostream>
 #include <vector>
 
-class Carte {
+class Obiect {
 private:
     const int id;
-    std::string titlu;
-    std::string autor;
     static int contor;
     static int idGenerator;
 public:
-    Carte(const std::string & titlu, 
-        const std::string & autor): titlu(titlu), autor(autor), id(idGenerator++) {
+    Obiect(): id(idGenerator++) {
         contor+=1;
     }
 
-    ~Carte() {
+    ~Obiect() {
         contor -=1;
     }
 
-    friend std::ostream& operator<<(std::ostream& out, const Carte& c);
-    static int getNrObiecte() { return Carte::contor; }
+    friend std::ostream& operator<<(std::ostream& out, const Obiect& c);
+    static int getNrObiecte() { return Obiect::contor; }
 private:
     void afisare(std::ostream& out) const;
 };
 
+class Carte: public Obiect {
+private:
+    std::string titlu;
+    std::string autor;
+public:
+    Carte(const std::string & titlu,
+        const std::string & autor): Obiect(), titlu(titlu), autor(autor) {
+
+    }
+};
+
 class Biblioteca {
 private:
-    std::vector<Carte> objects;
+    std::vector<Obiect> objects;
 public:
-    void addBook(Carte &c) {
+    void addBook(Obiect &c) {
         objects.push_back(c);
     }
 
-    const std::vector<Carte>& getBooks() const {
+    const std::vector<Obiect>& getBooks() const {
         return this->objects;
     }
 };
@@ -50,14 +58,14 @@ int main() {
     }
 }
 
-std::ostream & operator<<(std::ostream &out, const Carte &c) {
+std::ostream & operator<<(std::ostream &out, const Obiect &c) {
     c.afisare(out);
     return out;
 }
 
-void Carte::afisare(std::ostream &out) const {
-    out << "Carte(id = "<< id <<", titlu = " << this->titlu << ", autor = " << this->autor << ")";
+void Obiect::afisare(std::ostream &out) const {
+    out << "Obiect(id = " << id << ")";
 }
 
-int Carte::contor = 0;
-int Carte::idGenerator = 0;
+int Obiect::contor = 0;
+int Obiect::idGenerator = 0;
