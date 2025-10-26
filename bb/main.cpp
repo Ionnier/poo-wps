@@ -18,7 +18,7 @@ public:
     friend std::ostream& operator<<(std::ostream& out, const Obiect& c);
     static int getNrObiecte() { return Obiect::contor; }
 protected:
-    virtual void afisare(std::ostream& out) const;
+    virtual void afisare(std::ostream& out) const = 0;
 };
 
 class Carte: public Obiect {
@@ -33,11 +33,27 @@ public:
     }
 };
 
+class Revista: public Obiect {
+private:
+    std::string titlu;
+    int month;
+    int year;
+
+    void afisare(std::ostream &out) const;
+public:
+    Revista(const std::string &titlu, int month, int year)
+        : titlu(titlu),
+          month(month),
+          year(year) {
+    }
+};
+
+
 class Biblioteca {
 private:
     std::vector<Obiect*> objects;
 public:
-    void addBook(Obiect *c) {
+    void addObject(Obiect *c) {
         objects.push_back(c);
     }
 
@@ -55,9 +71,10 @@ public:
 
 int main() {
     Biblioteca b;
-    b.addBook(new Carte("cc", "dd"));
-    b.addBook(new Carte("cc", "dd"));
-    b.addBook(new Carte("cc", "dd"));
+    b.addObject(new Carte("cc", "dd"));
+    b.addObject(new Carte("cc", "dd"));
+    b.addObject(new Carte("cc", "dd"));
+    b.addObject(new Revista("aa", 10, 2025));
     for (auto &book: b.getBooks()) {
         std::cout << *book << std::endl;
     }
@@ -77,6 +94,12 @@ int Obiect::idGenerator = 0;
 
 void Carte::afisare(std::ostream &out) const {
     out << "Carte(titlu = " << titlu << ", autor = " << autor << ", ";
+    Obiect::afisare(out);
+    out << ")";
+}
+
+void Revista::afisare(std::ostream &out) const {
+    out << "Revista(nume = " << titlu << ", luna = " << this->month << ", an" << this->year << ", ";
     Obiect::afisare(out);
     out << ")";
 }
