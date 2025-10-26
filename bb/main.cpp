@@ -37,13 +37,6 @@ public:
 
 int main() {
     Biblioteca b;
-    std::cout << Carte::getNrObiecte() << std::endl;
-    Carte c("aa", "bb");
-    {
-        Carte c("dd", "ff");
-        std::cout << Carte::getNrObiecte() << std::endl;
-    }
-    std::cout << Carte::getNrObiecte() << std::endl;
     b.addBook(c);
     for (auto &book: b.getBooks()) {
         std::cout << book;
