@@ -3,12 +3,14 @@
 
 class Carte {
 private:
+    const int id;
     std::string titlu;
     std::string autor;
     static int contor;
+    static int idGenerator;
 public:
     Carte(const std::string & titlu, 
-        const std::string & autor): titlu(titlu), autor(autor) {
+        const std::string & autor): titlu(titlu), autor(autor), id(idGenerator++) {
         contor+=1;
     }
 
@@ -37,9 +39,14 @@ public:
 
 int main() {
     Biblioteca b;
+    Carte c("cc", "dd");
+    Carte d("cc", "dd");
+    Carte f("cc", "dd");
     b.addBook(c);
+    b.addBook(d);
+    b.addBook(f);
     for (auto &book: b.getBooks()) {
-        std::cout << book;
+        std::cout << book << std::endl;
     }
 }
 
@@ -49,7 +56,8 @@ std::ostream & operator<<(std::ostream &out, const Carte &c) {
 }
 
 void Carte::afisare(std::ostream &out) const {
-    out << "Carte(titlu = " << this->titlu << ", autor = " << this->autor << ")";
+    out << "Carte(id = "<< id <<", titlu = " << this->titlu << ", autor = " << this->autor << ")";
 }
 
 int Carte::contor = 0;
+int Carte::idGenerator = 0;
