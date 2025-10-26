@@ -67,7 +67,7 @@ public:
         objects.push_back(c);
     }
 
-    const std::vector<Obiect*>& getBooks() const {
+    const std::vector<Obiect*>& getObjects() const {
         return this->objects;
     }
 
@@ -93,10 +93,28 @@ int main() {
     b.addObject(new Carte("cc", "dd"));
     b.addObject(new Carte("cc", "dd"));
     b.addObject(new Revista("aa", 10, 2025));
-    for (auto &book: b.getBooks()) {
+    for (auto &book: b.getObjects()) {
         std::cout << *book << std::endl;
     }
     std::cout << "Valoare totala: " << b.totalValue() << std::endl;
+
+    int countCarte = 0;
+    int countReviste = 0;
+    for (Obiect *object: b.getObjects()) {
+        if (dynamic_cast<Carte*>(object) != nullptr) {
+            countCarte += 1;
+            continue;
+        }
+
+        if (dynamic_cast<Revista*>(object) != nullptr) {
+            countReviste += 1;
+            continue;
+        }
+    }
+
+    std::cout << "Carti = " << countCarte << std::endl;
+    std::cout << "Reviste = " << countReviste << std::endl;
+
 }
 
 std::ostream & operator<<(std::ostream &out, const Obiect &c) {
