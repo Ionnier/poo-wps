@@ -34,14 +34,21 @@ public:
 
 class Biblioteca {
 private:
-    std::vector<Obiect> objects;
+    std::vector<Obiect*> objects;
 public:
-    void addBook(Obiect &c) {
+    void addBook(Obiect *c) {
         objects.push_back(c);
     }
 
-    const std::vector<Obiect>& getBooks() const {
+    const std::vector<Obiect*>& getBooks() const {
         return this->objects;
+    }
+
+    ~Biblioteca() {
+        // ne asumăm că această clasa va avea ownership pe obiectele din interior
+        for (auto& object: objects) {
+            delete object;
+        }
     }
 };
 
@@ -50,11 +57,11 @@ int main() {
     Carte c("cc", "dd");
     Carte d("cc", "dd");
     Carte f("cc", "dd");
-    b.addBook(c);
-    b.addBook(d);
-    b.addBook(f);
+    b.addBook(new Carte("cc", "dd"));
+    b.addBook(new Carte("cc", "dd"));
+    b.addBook(new Carte("cc", "dd"));
     for (auto &book: b.getBooks()) {
-        std::cout << book << std::endl;
+        std::cout << *book << std::endl;
     }
 }
 
