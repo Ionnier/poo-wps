@@ -1,4 +1,5 @@
 #include <iostream>
+#include <numeric>
 #include <vector>
 
 class Obiect {
@@ -17,6 +18,7 @@ public:
 
     friend std::ostream& operator<<(std::ostream& out, const Obiect& c);
     static int getNrObiecte() { return Obiect::contor; }
+    virtual int getValue() const = 0;
 protected:
     virtual void afisare(std::ostream& out) const = 0;
 };
@@ -30,6 +32,10 @@ private:
 public:
     Carte(const std::string & titlu,
         const std::string & autor): Obiect(), titlu(titlu), autor(autor) {
+    }
+
+    int getValue() const {
+        return 5;
     }
 };
 
@@ -46,6 +52,10 @@ public:
           month(month),
           year(year) {
     }
+
+    int getValue() const {
+        return 2;
+    }
 };
 
 
@@ -59,6 +69,14 @@ public:
 
     const std::vector<Obiect*>& getBooks() const {
         return this->objects;
+    }
+
+    int totalValue() const {
+        int total = 0;
+        for (Obiect* object: objects) {
+            total += object->getValue();
+        }
+        return total;
     }
 
     ~Biblioteca() {
@@ -78,6 +96,7 @@ int main() {
     for (auto &book: b.getBooks()) {
         std::cout << *book << std::endl;
     }
+    std::cout << "Valoare totala: " << b.totalValue() << std::endl;
 }
 
 std::ostream & operator<<(std::ostream &out, const Obiect &c) {
