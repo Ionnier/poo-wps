@@ -11,7 +11,7 @@ public:
         contor+=1;
     }
 
-    ~Obiect() {
+    virtual ~Obiect() {
         contor -=1;
     }
 
@@ -55,9 +55,6 @@ public:
 
 int main() {
     Biblioteca b;
-    Carte c("cc", "dd");
-    Carte d("cc", "dd");
-    Carte f("cc", "dd");
     b.addBook(new Carte("cc", "dd"));
     b.addBook(new Carte("cc", "dd"));
     b.addBook(new Carte("cc", "dd"));
